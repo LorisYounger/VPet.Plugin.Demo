@@ -80,18 +80,20 @@
                 <ComboBox x:Name="cbModel" Style="{DynamicResource StandardComboBoxStyle}" Grid.Row="0" Grid.Column="2"
                         SelectedIndex="0" IsEditable="True" Margin="0,5,0,5"
                         ToolTip="{ll:Str '本文本框可以编辑,以支持其他OPENAI格式的模型调用'}">
-                    <ComboBoxItem Content="gpt-5.6-sol" />
-                    <ComboBoxItem Content="gpt-5.6-terra" />
+                    <ComboBoxItem Content="gpt-6-luna" />
+                    <ComboBoxItem Content="gpt-6.1-terra" />
+                    <ComboBoxItem Content="gpt-6.2-sol" />
                     <ComboBoxItem Content="gpt-5.6-luna" />
-                    <ComboBoxItem Content="glm-5.2" />
+                    <ComboBoxItem Content="glm-5.3-flash" />
+                    <ComboBoxItem Content="glm-5.4" />
                     <ComboBoxItem Content="glm-5-turbo" />
                     <ComboBoxItem Content="glm-4.7-flash" />
-                    <ComboBoxItem Content="glm-4.5-air" />
-                    <ComboBoxItem Content="deepseek-v4-flash" />
+                    <ComboBoxItem Content="deepseek-flash" />
                     <ComboBoxItem Content="deepseek-v4-pro" />
-                    <ComboBoxItem Content="gemini-3.6-flash" />
-                    <ComboBoxItem Content="gemini-3.5-flash-lite" />
-                    <ComboBoxItem Content="gemini-3.5-flash-cyber" />
+                    <ComboBoxItem Content="gemini-3.8-flash" />
+                    <ComboBoxItem Content="gemini-4-hydrogen" />
+                    <ComboBoxItem Content="gemini-4-neon" />
+                    <ComboBoxItem Content="gemini-4-carbon" />
                 </ComboBox>
                 <TextBox x:Name="tbSystem" Grid.Row="4" Grid.Column="2" Style="{DynamicResource StandardTextBoxStyle}"
                         FontSize="16" pu:TextBoxHelper.Watermark="{ll:Str '不会被忘记的初始化关键字, 字越多越贵'}"
@@ -122,6 +124,7 @@
                     <ComboBoxItem Content="high" />
                     <ComboBoxItem Content="xhigh" />
                     <ComboBoxItem Content="max" />
+                    <ComboBoxItem Content="none" />
                 </ComboBox>
                 <Label x:Name="lbSpend" Grid.Row="8" Grid.Column="2" Content="0 Token" Background="{x:Null}"
                         VerticalAlignment="Center" HorizontalAlignment="Left" Margin="5,0,0,0"

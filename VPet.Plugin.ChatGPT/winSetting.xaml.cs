@@ -69,7 +69,7 @@ namespace VPet.Plugin.ChatGPTPlugin
             swShowToken.IsChecked = plugin.ShowToken;
             swStream.IsChecked = plugin.UseStream;
             swThink.IsChecked = plugin.CGPTClient?.Completions["vpet"]?.thinking?.type == "enabled";
-            tbReasoning.Text = plugin.CGPTClient?.Completions["vpet"]?.reasoning_effort ?? "high";
+            tbReasoning.Text = plugin.CGPTClient == null ? "none" : plugin.CGPTClient.Completions["vpet"]?.reasoning_effort ?? "";
             LoadHistoryMessages();
         }
 
@@ -130,19 +130,32 @@ namespace VPet.Plugin.ChatGPTPlugin
 
             if (modelId.StartsWith("gpt-"))
             {
-                tbAPIURL.Text = "https://api.openai.com/v1/chat/completions";
+                tbAPIURL.Text = ChatGPTPlugin.OpenAIChatCompletionsUrl;
+                if (ChatGPTPlugin.IsGPT6Preset(modelId))
+                    tbReasoning.Text = modelId == "gpt-6-luna" ? "none" : "low";
             }
             else if (modelId.StartsWith("glm-"))
             {
-                tbAPIURL.Text = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+                tbAPIURL.Text = ChatGPTPlugin.BigModelChatCompletionsUrl;
+                if (ChatGPTPlugin.RequiresBigModelThinking(modelId))
+                {
+                    swThink.IsChecked = true;
+                    tbReasoning.Text = "low";
+                }
             }
             else if (modelId.StartsWith("deepseek-"))
             {
-                tbAPIURL.Text = "https://api.deepseek.com/v1/chat/completions";
+                tbAPIURL.Text = ChatGPTPlugin.DeepSeekChatCompletionsUrl;
+                if (modelId == "deepseek-flash")
+                {
+                    swThink.IsChecked = false;
+                    tbReasoning.Text = "low";
+                }
             }
             else if (modelId.StartsWith("gemini-"))
             {
                 tbAPIURL.Text = ChatGPTPlugin.GeminiChatCompletionsUrl;
+                tbReasoning.Text = "low";
             }
         }
 
@@ -168,18 +181,16 @@ namespace VPet.Plugin.ChatGPTPlugin
                 plugin.WebProxy = "";
                 client.WebProxy = "";
             }
-            completion.model = cbModel.Text;
+            completion.model = cbModel.Text.Trim();
             completion.max_tokens = Math.Min(Math.Max(int.Parse(tbMaxToken.Text), 10), 4000);
             completion.temperature = Math.Min(Math.Max(double.Parse(tbTemp.Text), 0.1), 2);
-            completion.reasoning_effort = tbReasoning.Text;
-            if (!ChatGPTPlugin.ApplyGeminiSettings(client))
-            {
+            completion.reasoning_effort = string.IsNullOrWhiteSpace(tbReasoning.Text) ? null : tbReasoning.Text.Trim();
 #pragma warning disable CS0612 // 类型或成员已过时
-                completion.frequency_penalty = null;
-                completion.presence_penalty = null;
+            completion.frequency_penalty = null;
+            completion.presence_penalty = null;
 #pragma warning restore CS0612 // 类型或成员已过时
-                completion.thinking = new Completions.Thinking { type = swThink.IsChecked == true ? "enabled" : "disabled" };
-            }
+            completion.thinking = new Completions.Thinking { type = swThink.IsChecked == true ? "enabled" : "disabled" };
+            ChatGPTPlugin.ApplyProviderSettings(client);
             plugin.CGPTClient = client;
             plugin.KeepHistory = (int)niKeepHistory.Value.Value;
             plugin.ShowToken = (bool)swShowToken.IsChecked;
