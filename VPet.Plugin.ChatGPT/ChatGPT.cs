@@ -1,5 +1,7 @@
 ﻿using ChatGPT.API.Framework;
 using LinePutScript;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +18,17 @@ namespace VPet.Plugin.ChatGPTPlugin
 {
     public class ChatGPTPlugin : MainPlugin
     {
+        internal const string GeminiChatCompletionsUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+
+        static ChatGPTPlugin()
+        {
+            var resolver = new DefaultContractResolver();
+            var messageContract = (JsonObjectContract)resolver.ResolveContract(typeof(Message));
+            messageContract.Properties[nameof(Message.reasoning_content)].ShouldSerialize =
+                message => !string.IsNullOrEmpty(((Message)message).reasoning_content);
+            ChatGPTClient.JsonSerializerSettings.ContractResolver = resolver;
+        }
+
         public ChatGPTPlugin(IMainWindow mainwin) : base(mainwin) { }
         public ChatGPTClient CGPTClient;
         public string ChatGPTSettingPath;
@@ -27,22 +40,19 @@ namespace VPet.Plugin.ChatGPTPlugin
             if (CGPTClient != null)
             {
                 CGPTClient.WebProxy = WebProxy;
-                if (CGPTClient.Completions.ContainsKey("vpet"))
+                if (CGPTClient.Completions.TryGetValue("vpet", out var completion))
                 {
-                    if (CGPTClient.Completions["vpet"].thinking == null)
-                    {
-                        CGPTClient.Completions["vpet"].thinking = new Completions.Thinking() { type = "disabled" };
-                    }
-                    if (CGPTClient.Completions["vpet"].model == "deepseek-chat")
+                    if (completion.model == "deepseek-chat")
                     {//旧版本更新
-                        CGPTClient.Completions["vpet"].model = "deepseek-v4-flash";
+                        completion.model = "deepseek-v4-flash";
                     }
-                    else if (CGPTClient.Completions["vpet"].model == "deepseek-reasoner")
+                    else if (completion.model == "deepseek-reasoner")
                     {
-                        CGPTClient.Completions["vpet"].model = "deepseek-v4-flash";
-                        CGPTClient.Completions["vpet"].thinking = new Completions.Thinking() { type = "enabled" };
+                        completion.model = "deepseek-v4-flash";
+                        completion.thinking = new Completions.Thinking() { type = "enabled" };
                     }
                 }
+                ApplyGeminiSettings(CGPTClient);
             }
             if (!string.IsNullOrWhiteSpace(WebProxy))
             {
@@ -65,7 +75,34 @@ namespace VPet.Plugin.ChatGPTPlugin
         public override void Save()
         {
             if (CGPTClient != null)
-                File.WriteAllText(ChatGPTSettingPath, CGPTClient.Save());
+            {
+                // 配置文件保留显式 null，避免重载时恢复属性的默认值。
+                File.WriteAllText(ChatGPTSettingPath, JsonConvert.SerializeObject(CGPTClient,
+                    new JsonSerializerSettings { NullValueHandling = NullValueHandling.Include }));
+            }
+        }
+
+        internal static bool ApplyGeminiSettings(ChatGPTClient client)
+        {
+            if (!Uri.TryCreate(client.APIUrl, UriKind.Absolute, out var uri)
+                || uri.Scheme != Uri.UriSchemeHttps || uri.Host != "generativelanguage.googleapis.com")
+                return false;
+
+            var path = uri.AbsolutePath.TrimEnd('/');
+            if (path == "/v1beta/openai")
+                client.APIUrl = new UriBuilder(uri) { Path = path + "/chat/completions" }.Uri.AbsoluteUri;
+            else if (path != "/v1beta/openai/chat/completions")
+                return false;
+
+            if (client.Completions.TryGetValue("vpet", out var completion))
+            {
+                completion.thinking = null;
+#pragma warning disable CS0612 // 类型或成员已过时
+                completion.frequency_penalty = null;
+                completion.presence_penalty = null;
+#pragma warning restore CS0612 // 类型或成员已过时
+            }
+            return true;
         }
         public override void Setting()
         {

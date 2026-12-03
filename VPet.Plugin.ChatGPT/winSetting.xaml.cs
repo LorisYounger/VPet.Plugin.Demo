@@ -125,8 +125,7 @@ namespace VPet.Plugin.ChatGPTPlugin
 
         private void CbModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var modelId = cbModel.Text?.Trim();
-            if (string.IsNullOrWhiteSpace(modelId))
+            if (cbModel.SelectedItem is not ComboBoxItem { Content: string modelId })
                 return;
 
             if (modelId.StartsWith("gpt-"))
@@ -143,26 +142,22 @@ namespace VPet.Plugin.ChatGPTPlugin
             }
             else if (modelId.StartsWith("gemini-"))
             {
-                tbAPIURL.Text = "https://generativelanguage.googleapis.com/v1beta/openai/";
+                tbAPIURL.Text = ChatGPTPlugin.GeminiChatCompletionsUrl;
             }
         }
 
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            //if (tbAPIURL.Text.Split('/').Length <= 2 && !tbAPIURL.Text.Contains("completions"))
-            //{
-            //    tbAPIURL.Text += "/v1/chat/completions";
-            //}
-            plugin.CGPTClient = new ChatGPTClient(tbAPIKey.Text, tbAPIURL.Text)
+            var client = new ChatGPTClient(tbAPIKey.Text, tbAPIURL.Text)
             {
                 TotalTokensUsage = totalused
             };
-            plugin.CGPTClient.CreateCompletions("vpet", tbSystem.Text.Replace("{Name}", plugin.MW.Core.Save.Name));
+            var completion = client.CreateCompletions("vpet", tbSystem.Text.Replace("{Name}", plugin.MW.Core.Save.Name));
             if (!string.IsNullOrWhiteSpace(tbWebProxy.Text))
             {
                 plugin.WebProxy = tbWebProxy.Text;
-                plugin.CGPTClient.WebProxy = tbWebProxy.Text;
-                plugin.CGPTClient.Proxy = new HttpClientHandler()
+                client.WebProxy = tbWebProxy.Text;
+                client.Proxy = new HttpClientHandler()
                 {
                     Proxy = new WebProxy(plugin.WebProxy),
                     UseProxy = true
@@ -171,25 +166,21 @@ namespace VPet.Plugin.ChatGPTPlugin
             else
             {
                 plugin.WebProxy = "";
-                plugin.CGPTClient.WebProxy = "";
-                plugin.CGPTClient.Proxy = null;
+                client.WebProxy = "";
             }
-            plugin.CGPTClient.Completions["vpet"].model = cbModel.Text;
+            completion.model = cbModel.Text;
+            completion.max_tokens = Math.Min(Math.Max(int.Parse(tbMaxToken.Text), 10), 4000);
+            completion.temperature = Math.Min(Math.Max(double.Parse(tbTemp.Text), 0.1), 2);
+            completion.reasoning_effort = tbReasoning.Text;
+            if (!ChatGPTPlugin.ApplyGeminiSettings(client))
+            {
 #pragma warning disable CS0612 // 类型或成员已过时
-            plugin.CGPTClient.Completions["vpet"].frequency_penalty = null;
-            plugin.CGPTClient.Completions["vpet"].presence_penalty = null;
+                completion.frequency_penalty = null;
+                completion.presence_penalty = null;
 #pragma warning restore CS0612 // 类型或成员已过时
-            plugin.CGPTClient.Completions["vpet"].max_tokens = Math.Min(Math.Max(int.Parse(tbMaxToken.Text), 10), 4000);
-            plugin.CGPTClient.Completions["vpet"].temperature = Math.Min(Math.Max(double.Parse(tbTemp.Text), 0.1), 2);
-            if (swThink.IsChecked == true)
-            {
-                plugin.CGPTClient.Completions["vpet"].thinking = new Completions.Thinking() { type = "enabled" };
+                completion.thinking = new Completions.Thinking { type = swThink.IsChecked == true ? "enabled" : "disabled" };
             }
-            else
-            {
-                plugin.CGPTClient.Completions["vpet"].thinking = new Completions.Thinking() { type = "disabled" };
-            }
-            plugin.CGPTClient.Completions["vpet"].reasoning_effort = tbReasoning.Text;
+            plugin.CGPTClient = client;
             plugin.KeepHistory = (int)niKeepHistory.Value.Value;
             plugin.ShowToken = (bool)swShowToken.IsChecked;
             plugin.UseStream = (bool)swStream.IsChecked;
