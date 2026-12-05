@@ -12,7 +12,7 @@
           "LinePutScript": "1.11.9",
           "LinePutScript.Localization.WPF": "1.0.7",
           "Newtonsoft.Json": "13.0.4",
-          "VPet-Simulator.Windows.Interface": "1.1.0.66"
+          "VPet-Simulator.Windows.Interface": "1.1.0.71"
         },
         "runtime": {
           "VPet.Plugin.ChatGPTPlugin.dll": {}
@@ -115,7 +115,7 @@
           }
         }
       },
-      "VPet-Simulator.Core/1.1.0.66": {
+      "VPet-Simulator.Core/1.1.0.71": {
         "dependencies": {
           "LinePutScript": "1.11.9",
           "LinePutScript.Localization.WPF": "1.0.7",
@@ -129,9 +129,9 @@
           }
         }
       },
-      "VPet-Simulator.Windows.Interface/1.1.0.66": {
+      "VPet-Simulator.Windows.Interface/1.1.0.71": {
         "dependencies": {
-          "VPet-Simulator.Core": "1.1.0.66"
+          "VPet-Simulator.Core": "1.1.0.71"
         },
         "runtime": {
           "lib/net8.0/VPet-Simulator.Windows.Interface.dll": {
@@ -211,19 +211,19 @@
       "path": "skiasharp.nativeassets.win32/3.116.1",
       "hashPath": "skiasharp.nativeassets.win32.3.116.1.nupkg.sha512"
     },
-    "VPet-Simulator.Core/1.1.0.66": {
+    "VPet-Simulator.Core/1.1.0.71": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-+f4dwkRYwgqmPG/W52keBS/KEs2TLD5cx7sZcetqdfqXIAMFy6VrQqadvkSDvuqCeVft3MTPyDJCCimC5Wq7eA==",
-      "path": "vpet-simulator.core/1.1.0.66",
-      "hashPath": "vpet-simulator.core.1.1.0.66.nupkg.sha512"
+      "sha512": "sha512-BHMtDu9v60J5KF5NdvbGRYRhI+at5WSjb4zZbdbbzfKiMtYkZnN+f5kzy/Y9Hs5mueDyLQZ1/E4Axjc4+Oz6Cg==",
+      "path": "vpet-simulator.core/1.1.0.71",
+      "hashPath": "vpet-simulator.core.1.1.0.71.nupkg.sha512"
     },
-    "VPet-Simulator.Windows.Interface/1.1.0.66": {
+    "VPet-Simulator.Windows.Interface/1.1.0.71": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-5Lg9CDmSv5VH9tpyclCNxxYNJgbJ2zFNYudPX4uaTPMdw343/ZWPcC3YCyIwSRK1lsW5TqdZtOQKYvuBtr3BYg==",
-      "path": "vpet-simulator.windows.interface/1.1.0.66",
-      "hashPath": "vpet-simulator.windows.interface.1.1.0.66.nupkg.sha512"
+      "sha512": "sha512-zCpRasH4s6KECnVhJtjFqyu9K/9z/OlQxISBZuW2aBouiZIxib+Xg8989QokVvvnxAgZfi4z3nqKjDoxLmpqDA==",
+      "path": "vpet-simulator.windows.interface/1.1.0.71",
+      "hashPath": "vpet-simulator.windows.interface.1.1.0.71.nupkg.sha512"
     }
   }
 }

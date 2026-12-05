@@ -55,14 +55,7 @@ namespace VPet.Plugin.VPetTTS
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            if (vts.Set.Enable != SwitchOn.IsChecked.Value)
-            {
-                if (SwitchOn.IsChecked.Value)
-                    vts.MW.Main.OnSay += vts.Main_OnSay;
-                else
-                    vts.MW.Main.OnSay -= vts.Main_OnSay;
-                vts.Set.Enable = SwitchOn.IsChecked.Value;
-            }
+            vts.Set.Enable = SwitchOn.IsChecked.Value;
             vts.Set.Pitch = PitchSilder.Value;
             vts.Set.Rate = RateSilder.Value;
             vts.Set.Speaker = CombSpeaker.Text;
@@ -72,15 +65,15 @@ namespace VPet.Plugin.VPetTTS
 
             vts.MW.Main.PlayVoiceVolume = VolumeSilder.Value / 100;
             vts.MW.Set["EdgeTTS"] = LPSConvert.SerializeObject(vts.Set, "EdgeTTS");
-            foreach (var tmpfile in Directory.GetFiles(GraphCore.CachePath + @"\voice"))
+            foreach (var tmpfile in Directory.GetFiles(Path.Combine(GraphCore.CachePath, "voice"), "*.mp3"))
             {
                 try
                 {
                     File.Delete(tmpfile);
                 }
-                finally
+                catch (IOException)
                 {
-
+                    // 仍在播放的文件由播放器释放，设置不同的语音使用不同的缓存名。
                 }
             }
             Close();
